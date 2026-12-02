@@ -302,4 +302,3 @@ function createPackageInstaller({
 }
 
 module.exports = { createPackageInstaller };
-
