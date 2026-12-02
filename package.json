@@ -1,9 +1,20 @@
 {
-  "name": "antigravity-zh-cn-2.36.0",
-  "version": "2.36.0",
+  "name": "antigravity-zh-cn-2.37.0",
+  "version": "2.37.0",
   "private": true,
-  "description": "Unofficial Simplified Chinese localization patch builder for Antigravity 2.36.0",
+  "description": "Unofficial Simplified Chinese localization patch builder for Antigravity 2.37.0",
+  "main": "localize.js",
   "license": "MIT",
-  "engines": { "node": ">=18.18.0" },
-  "scripts": { "now": "node localize.js --now" }
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "scripts": {
+    "start": "node localize.js",
+    "apply": "node localize.js --apply-only",
+    "now": "node localize.js --now",
+    "restore": "node localize.js --auto-restore",
+    "status": "node localize.js --check-status",
+    "export:i18n": "node scripts/export-i18n-corpus.js",
+    "test": "node tests/run-all-tests.js"
+  }
 }
