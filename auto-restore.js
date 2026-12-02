@@ -456,4 +456,3 @@ module.exports = {
   checkClientStatus,
   executeAutoRestore
 };
-
