@@ -93,4 +93,3 @@ function readAsarPackageVersion(asarPath) {
 }
 
 module.exports = { readAsarPackageVersion };
-
