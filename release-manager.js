@@ -470,4 +470,3 @@ function createReleaseManager({
 }
 
 module.exports = { createReleaseManager };
-
