@@ -680,6 +680,23 @@
       return replaceTrimmed(text, trimmed, fixed);
     }
 
+    // 项目选择器克隆子菜单副标题（gad(): `${repoLabel} · Clone locally` / `Open in Remote` / `Cloning locally…`）
+    // 必须前置高于下方档位/状态 `·` 规则，并短路已译中文确保二次幂等且绝不误伤如 Max/Low/High/Compacting 等仓库名
+    if (/^([^\r\n]+?)\s*·\s*(Clone locally|Open in Remote|Cloning locally…|Cloning locally\.\.\.|克隆到本地|在远程打开|正在克隆到本地…|正在克隆到本地\.\.\.)$/.test(trimmed)) {
+      const cloneActMap = {
+        'Clone locally': '克隆到本地',
+        'Open in Remote': '在远程打开',
+        'Cloning locally…': '正在克隆到本地…',
+        'Cloning locally...': '正在克隆到本地...',
+      };
+      const fixed = trimmed.replace(
+        /^([^\r\n]+?)\s*·\s*(Clone locally|Open in Remote|Cloning locally…|Cloning locally\.\.\.|克隆到本地|在远程打开|正在克隆到本地…|正在克隆到本地\.\.\.)$/,
+        (_m, repoLabel, act) => repoLabel + ' · ' + (cloneActMap[act] || act)
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
     if (/^(Low|Medium|High|Extra\s+High|Extra|Max)\s*·\s*(.+)$/i.test(trimmed)) {
       const fixed = trimmed.replace(/^(Low|Medium|High|Extra\s+High|Extra|Max)\s*·\s*(.+)$/i, (_m, tier, ctx) => {
         const tierMap = { low: '低', medium: '中', high: '高', xhigh: '极高', 'extra high': '极高', extra: '极高', max: '最高' };
@@ -1000,7 +1017,7 @@
     if (/^Explored\s+(\d+)\s+files?,\s*ran\s+(\d+)\s+commands?,\s*edited\s+(\d+)\s+(?:files?|artifacts?)$/i.test(trimmed)) {
       const isArt = /artifacts?$/i.test(trimmed);
       const fixed = trimmed.replace(/^Explored\s+(\d+)\s+files?,\s*ran\s+(\d+)\s+commands?,\s*edited\s+(\d+)\s+(?:files?|artifacts?)$/i,
-        isArt ? '已探索 $1 个文件，已执行 $2 条命令，已编辑 $3 个工件' : '已探索 $1 个文件，已执行 $2 条命令，已编辑 $3 个文件');
+        isArt ? '已探索 $1 个文件，已执行 $2 条命令，已编辑 $3 个产物' : '已探索 $1 个文件，已执行 $2 条命令，已编辑 $3 个文件');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -1008,19 +1025,19 @@
     if (/^Exploring\s+(\d+)\s+files?,\s*running\s+(\d+)\s+commands?,\s*editing\s+(\d+)\s+(?:files?|artifacts?)$/i.test(trimmed)) {
       const isArt = /artifacts?$/i.test(trimmed);
       const fixed = trimmed.replace(/^Exploring\s+(\d+)\s+files?,\s*running\s+(\d+)\s+commands?,\s*editing\s+(\d+)\s+(?:files?|artifacts?)$/i,
-        isArt ? '正在探索 $1 个文件，正在运行 $2 条命令，正在编辑 $3 个工件' : '正在探索 $1 个文件，正在运行 $2 条命令，正在编辑 $3 个文件');
+        isArt ? '正在探索 $1 个文件，正在运行 $2 条命令，正在编辑 $3 个产物' : '正在探索 $1 个文件，正在运行 $2 条命令，正在编辑 $3 个文件');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Explored\s+files?,\s*ran\s+commands?,\s*edited\s+(?:files?|artifacts?)$/i.test(trimmed)) {
-      const fixed = /artifacts?$/i.test(trimmed) ? '已探索文件、已执行命令、已编辑工件' : '已探索文件、已执行命令、已编辑文件';
+      const fixed = /artifacts?$/i.test(trimmed) ? '已探索文件、已执行命令、已编辑产物' : '已探索文件、已执行命令、已编辑文件';
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Exploring\s+files?,\s*running\s+commands?,\s*editing\s+(?:files?|artifacts?)$/i.test(trimmed)) {
-      const fixed = /artifacts?$/i.test(trimmed) ? '正在探索文件、运行命令、编辑工件' : '正在探索文件、运行命令、编辑文件';
+      const fixed = /artifacts?$/i.test(trimmed) ? '正在探索文件、运行命令、编辑产物' : '正在探索文件、运行命令、编辑文件';
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -1050,25 +1067,25 @@
     }
 
     if (/^Running\s+commands?,\s*editing\s+(?:files?|artifacts?)$/i.test(trimmed)) {
-      const fixed = /artifacts?$/i.test(trimmed) ? '正在运行命令、编辑工件' : '正在运行命令、编辑文件';
+      const fixed = /artifacts?$/i.test(trimmed) ? '正在运行命令、编辑产物' : '正在运行命令、编辑文件';
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Ran\s+commands?,\s*edited\s+(?:files?|artifacts?)$/i.test(trimmed)) {
-      const fixed = /artifacts?$/i.test(trimmed) ? '已执行命令、已编辑工件' : '已执行命令、已编辑文件';
+      const fixed = /artifacts?$/i.test(trimmed) ? '已执行命令、已编辑产物' : '已执行命令、已编辑文件';
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Explored\s+files?,\s*edited\s+(?:files?|artifacts?)$/i.test(trimmed)) {
-      const fixed = /artifacts?$/i.test(trimmed) ? '已探索文件、已编辑工件' : '已探索文件、已编辑文件';
+      const fixed = /artifacts?$/i.test(trimmed) ? '已探索文件、已编辑产物' : '已探索文件、已编辑文件';
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Exploring\s+files?,\s*editing\s+(?:files?|artifacts?)$/i.test(trimmed)) {
-      const fixed = /artifacts?$/i.test(trimmed) ? '正在探索文件、编辑工件' : '正在探索文件、编辑文件';
+      const fixed = /artifacts?$/i.test(trimmed) ? '正在探索文件、编辑产物' : '正在探索文件、编辑文件';
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -1110,13 +1127,13 @@
     }
 
     if (/^Edited\s+(\d+)\s+artifacts?$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Edited\s+(\d+)\s+artifacts?$/i, '已编辑 $1 个工件');
+      const fixed = trimmed.replace(/^Edited\s+(\d+)\s+artifacts?$/i, '已编辑 $1 个产物');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Editing\s+(\d+)\s+artifacts?$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Editing\s+(\d+)\s+artifacts?$/i, '正在编辑 $1 个工件');
+      const fixed = trimmed.replace(/^Editing\s+(\d+)\s+artifacts?$/i, '正在编辑 $1 个产物');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -1518,19 +1535,80 @@
       return replaceTrimmed(text, trimmed, fixed);
     }
 
-    // 配额用量与完全刷新提示（支持 weekly/monthly/daily/hourly/5-hour，严格一次幂等，无双冒号与残留句点）
+    // 配额用量与完全刷新提示（支持 weekly/monthly/daily/hourly/5-hour，严格一次幂等，无双冒号、逗号残留与多余空格）
     if (/^(?:You have used some of your|您已使用了部分)\s*(?:weekly|monthly|5[- ]hour|five[- ]hour|hourly|daily|每周|每月|5\s*小时|五小时|每小时|每日)\s*(?:limit|限额)/i.test(trimmed)) {
       let fixed = trimmed
-        .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:weekly|每周)\s*(?:limit|限额)[.。]?/i, '您已使用了部分每周限额。')
-        .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:monthly|每月)\s*(?:limit|限额)[.。]?/i, '您已使用了部分每月限额。')
-        .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:5[- ]hour|five[- ]hour|5\s*小时|五小时)\s*(?:limit|限额)[.。]?/i, '您已使用了部分 5 小时限额。')
-        .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:hourly|每小时)\s*(?:limit|限额)[.。]?/i, '您已使用了部分每小时限额。')
-        .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:daily|每日)\s*(?:limit|限额)[.。]?/i, '您已使用了部分每日限额。');
+        .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:weekly|每周)\s*(?:limit|限额)[,，.。]?/i, '您已使用了部分每周限额。')
+        .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:monthly|每月)\s*(?:limit|限额)[,，.。]?/i, '您已使用了部分每月限额。')
+        .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:5[- ]hour|five[- ]hour|5\s*小时|五小时)\s*(?:limit|限额)[,，.。]?/i, '您已使用了部分 5 小时限额。')
+        .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:hourly|每小时)\s*(?:limit|限额)[,，.。]?/i, '您已使用了部分每小时限额。')
+        .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:daily|每日)\s*(?:limit|限额)[,，.。]?/i, '您已使用了部分每日限额。');
       fixed = fixed.replace(/\s*(?:It will fully refresh in|它将在以下时间后完全刷新)[：:\s]*(.+?)[.。]?$/i, (_m, rest) => {
-        return '它将在以下时间后完全刷新：' + formatDurationCn(rest);
+        return '它将在以下时间后完全刷新：' + formatDurationCn(rest).replace(/\s*,\s*/g, ' ').trim();
       });
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    // v2.36.0 模型页额度耗尽新句式（You have hit your ... limit / refreshes in / does not currently apply）
+    if (/^(?:You have hit your|Your)\s+(?:weekly|monthly|5[- ]hour|five[- ]hour|hourly|daily)\s+limit\b/i.test(trimmed)) {
+      const limitCn = (rawType) => {
+        const key = String(rawType || '').trim().toLowerCase().replace(/\s+/g, '-');
+        if (key === 'weekly') return '每周';
+        if (key === 'monthly') return '每月';
+        if (key === '5-hour' || key === 'five-hour') return '5 小时';
+        if (key === 'hourly') return '每小时';
+        if (key === 'daily') return '每日';
+        return rawType;
+      };
+      const formatLimitPhrase = (rawType) => {
+        const cn = limitCn(rawType);
+        return /^\d/.test(cn) ? ` ${cn}限额` : `${cn}限额`;
+      };
+      const cleanDuration = (dur) => formatDurationCn(dur).replace(/\s*,\s*/g, ' ').trim();
+      const formatAfterDuration = (dur) => {
+        const d = cleanDuration(dur);
+        return (/^\d/.test(d) ? ' ' : '') + d;
+      };
+
+      // 句式 A: You have hit your <type> limit, it refreshes in <dur>[.] [If on a supported paid plan, ...]
+      const hitRefreshMatch = trimmed.match(
+        /^You have hit your\s+(weekly|monthly|5[- ]hour|five[- ]hour|hourly|daily)\s+limit,\s*it refreshes in\s+([^.]+?)(?:\.(?:\s+(If on a supported paid plan,\s*you can use AI credits in the interim or upgrade to a higher tier\.?))?)?$/i
+      );
+      if (hitRefreshMatch) {
+        const [, type, dur, paidPlanTail] = hitRefreshMatch;
+        let fixed = `您已达到${formatLimitPhrase(type)}，将在${formatAfterDuration(dur)}后刷新。`;
+        if (paidPlanTail) {
+          fixed += '若您使用受支持的付费方案，在此期间可使用 AI 点数或升级至更高套餐。';
+        }
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+
+      // 句式 B: You have hit your <typeA> limit, the <typeB> limit does not currently apply. [Your <typeC> limit will fully refresh in <dur>.]
+      const hitNoApplyMatch = trimmed.match(
+        /^You have hit your\s+(weekly|monthly|5[- ]hour|five[- ]hour|hourly|daily)\s+limit,\s*the\s+(weekly|monthly|5[- ]hour|five[- ]hour|hourly|daily)\s+limit does not currently apply\.?(?:\s+Your\s+(weekly|monthly|5[- ]hour|five[- ]hour|hourly|daily)\s+limit will fully refresh in\s+(.+?)\.?)?$/i
+      );
+      if (hitNoApplyMatch) {
+        const [, typeA, typeB, typeC, dur] = hitNoApplyMatch;
+        let fixed = `您已达到${formatLimitPhrase(typeA)}，当前不适用${formatLimitPhrase(typeB)}。`;
+        if (typeC && dur) {
+          fixed += `您的${formatLimitPhrase(typeC)}将在${formatAfterDuration(dur)}后完全刷新。`;
+        }
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+
+      // 句式 C: 独立拆分的 Your <type> limit will fully refresh in <dur>.
+      const fullRefreshMatch = trimmed.match(
+        /^Your\s+(weekly|monthly|5[- ]hour|five[- ]hour|hourly|daily)\s+limit will fully refresh in\s+(.+?)\.?$/i
+      );
+      if (fullRefreshMatch) {
+        const [, type, dur] = fullRefreshMatch;
+        const fixed = `您的${formatLimitPhrase(type)}将在${formatAfterDuration(dur)}后完全刷新。`;
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
     }
 
     if (/^Within each group, models share/.test(trimmed)) {
@@ -1681,7 +1759,7 @@
 
     if (/^Agent permissions preset selector, current: (.+)$/i.test(trimmed)) {
       const fixed = trimmed.replace(/^Agent permissions preset selector, current: (.+)$/i,
-        (_m, v) => '智能体权限预设选择器，当前：' + v.replace(/Turbo/gi, '极速模式'));
+        (_m, v) => '智能体权限预设选择器，当前：' + v.replace(/Turbo(?:\s+mode)?/gi, (m) => /mode/i.test(m) ? '无限制模式' : '无限制'));
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -1961,8 +2039,8 @@
       return replaceTrimmed(text, trimmed, fixed);
     }
 
-    if (/^Connecting to\s+(?!the\s+live\s+preview)(.+?)[.…]*$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Connecting to\s+(?!the\s+live\s+preview)(.+?)[.…]*$/i, '正在连接到 $1…');
+    if (/^Connecting to\s+(?!the\s+live\s+preview\b|language\s+server\b)(.+?)[.…]*$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Connecting to\s+(?!the\s+live\s+preview\b|language\s+server\b)(.+?)[.…]*$/i, '正在连接到 $1…');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -2006,12 +2084,6 @@
         const isGeneric = /^the ssh host$/i.test(h.trim());
         return isGeneric ? '如果该 SSH 主机是 Cloudtop，请通过以下入口打开：' : ('如果 ' + h + ' 是 Cloudtop，请通过以下入口打开：');
       });
-      cacheSet(trimmed, fixed);
-      return replaceTrimmed(text, trimmed, fixed);
-    }
-
-    if (/^Your Plan:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Your Plan:\s*(.+)$/i, '您的计划：$1');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -2102,7 +2174,7 @@
     if (/^Telemetry is turned off for your account\.\s+This means\s+(.+?)\s+does not collect any of your prompts,\s*content,\s*or model responses,\s*but will still collect general usage patterns\s*\(e\.g\.,\s*feature adoption,\s*active user counts\)\.?$/i.test(trimmed)) {
       const fixed = trimmed.replace(
         /^Telemetry is turned off for your account\.\s+This means\s+(.+?)\s+does not collect any of your prompts,\s*content,\s*or model responses,\s*but will still collect general usage patterns\s*\(e\.g\.,\s*feature adoption,\s*active user counts\)\.?$/i,
-        '您的账号已关闭遥测功能。这意味着 $1 不会收集您的任何提示词、内容或模型回复，但仍会收集常规使用模式（例如功能采用率、活跃用户数）。'
+        '您的账户已关闭遥测功能。这意味着 $1 不会收集您的任何提示词、内容或模型回复，但仍会收集常规使用模式（例如功能采用率、活跃用户数）。'
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
@@ -2453,6 +2525,26 @@
     }
 
     // ===== Swarm 多智能体协作面板动态模板 (plugin:// sidecar UI) =====
+    if (/^(\d+)\s+of\s+(\d+)\s*·\s*#(\d+)\s+at\s+(.+?)(?:\s+\(\+([^)]+)\))?$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(\d+)\s+of\s+(\d+)\s*·\s*#(\d+)\s+at\s+(.+?)(?:\s+\(\+([^)]+)\))?$/,
+        (_m, cur, tot, seq, clock, dur) =>
+          cur + ' / ' + tot + ' · #' + seq + ' 于 ' + clock + (dur ? '（+' + formatDurationCn(dur) + '）' : '')
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^·\s*#(\d+)\s+at\s+(.+?)(?:\s+\(\+([^)]+)\))?$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^·\s*#(\d+)\s+at\s+(.+?)(?:\s+\(\+([^)]+)\))?$/,
+        (_m, seq, clock, dur) =>
+          '· #' + seq + ' 于 ' + clock + (dur ? '（+' + formatDurationCn(dur) + '）' : '')
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
     if (/^(\d+)\s+of\s+(\d+)\s+tasks?\s+done$/i.test(trimmed)) {
       const fixed = trimmed.replace(/^(\d+)\s+of\s+(\d+)\s+tasks?\s+done$/i, '$1 / $2 项任务已完成');
       cacheSet(trimmed, fixed);
@@ -2461,6 +2553,105 @@
 
     if (/^(\d+)\s+of\s+(\d+)$/i.test(trimmed)) {
       const fixed = trimmed.replace(/^(\d+)\s+of\s+(\d+)$/i, '$1 / $2');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Show\s+(\d+)\s+earlier\s+posts?\s*\((\d+)\s+older\)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Show\s+(\d+)\s+earlier\s+posts?\s*\((\d+)\s+older\)$/i, '显示 $1 条更早动态（共 $2 条更早）');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Show\s+(\d+)\s+earlier\s+posts?(…|\.\.\.)?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Show\s+(\d+)\s+earlier\s+posts?(…|\.\.\.)?$/i, (_m, n, ell) => '显示 ' + n + ' 条更早动态' + (ell || ''));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Loading\s+earlier\s+posts?(?:…|\.\.\.)\s*\((\d+)\s+older\)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Loading\s+earlier\s+posts?(?:…|\.\.\.)\s*\((\d+)\s+older\)$/i, '正在加载更早动态…（共 $1 条更早）');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Retry\s+loading\s+(\d+)\s+earlier\s+posts?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Retry\s+loading\s+(\d+)\s+earlier\s+posts?$/i, '重试加载 $1 条更早动态');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Loading\s+(\d+)\s+earlier\s+posts?(\.)?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Loading\s+(\d+)\s+earlier\s+posts?(\.)?$/i, (_m, n, dot) => '正在加载 ' + n + ' 条更早动态' + (dot ? '。' : ''));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+)\s+earlier\s+posts?\s+could\s+not\s+be\s+loaded(\.)?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^(\d+)\s+earlier\s+posts?\s+could\s+not\s+be\s+loaded(\.)?$/i, (_m, n, dot) => '无法加载 ' + n + ' 条更早动态' + (dot ? '。' : ''));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Showing\s+latest\s+(\d+)\s+of\s+(\d+)\s+posts?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Showing\s+latest\s+(\d+)\s+of\s+(\d+)\s+posts?$/i, '当前显示最新 $1 / $2 条动态');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^read\s+#(\d+)\s*·\s*updated\s+(.+)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^read\s+#(\d+)\s*·\s*updated\s+(.+)$/i, (_m, seq, when) => {
+        const w = when.trim();
+        if (/^just\s+now$/i.test(w)) return '已读至 #' + seq + ' · 刚刚更新';
+        const agoMatch = w.match(/^(.+?)\s+ago$/i);
+        if (agoMatch) return '已读至 #' + seq + ' · ' + formatDurationCn(agoMatch[1]) + '前更新';
+        return '已读至 #' + seq + ' · 更新于 ' + w;
+      });
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^read\s+#(\d+)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^read\s+#(\d+)$/i, '已读至 #$1');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Last\s+change:\s*(.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Last\s+change:\s*(.+)$/, '最近变更：$1');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^The\s+narrator\s+\(([^)]+)\)\s+was\s+stopped\.\s+Ask\s+the\s+coordinator\s+to\s+add\s+a\s+new\s+one\s+\(([^)]+)\)\.?$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^The\s+narrator\s+\(([^)]+)\)\s+was\s+stopped\.\s+Ask\s+the\s+coordinator\s+to\s+add\s+a\s+new\s+one\s+\(([^)]+)\)\.?$/,
+        '旁白（$1）已停止。请让协调器添加新的旁白（$2）。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^The\s+narrator['’]s\s+last\s+step\s+failed:\s*(.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^The\s+narrator['’]s\s+last\s+step\s+failed:\s*(.+)$/, '旁白上一步执行失败：$1');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^the\s+narrator['’]s\s+view\s+failed\s+\((.+)\)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^the\s+narrator['’]s\s+view\s+failed\s+\((.+)\)$/i, '旁白视图加载失败（$1）');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^#([A-Za-z0-9_.-]+)\s+is\s+archived:\s+this\s+addresses\s+nobody$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^#([A-Za-z0-9_.-]+)\s+is\s+archived:\s+this\s+addresses\s+nobody$/, '#$1 已归档：此提及不会通知任何人');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Everyone\s+in\s+#([A-Za-z0-9_.-]+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Everyone\s+in\s+#([A-Za-z0-9_.-]+)$/, '#$1 中的所有人');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -2611,7 +2802,15 @@
     }
 
     if (/^overview\s+·\s+from\s+the\s+narrator['’]s\s+notes\s+·\s+(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^overview\s+·\s+from\s+the\s+narrator['’]s\s+notes\s+·\s+(.+)$/i, '概览 · 来自旁白笔记 · $1');
+      const fixed = trimmed.replace(/^overview\s+·\s+from\s+the\s+narrator['’]s\s+notes\s+·\s+(.+)$/i, (_m, reason) => {
+        const r = reason.trim();
+        if (/^view\.html\s+is\s+over\s+64\s+KB$/i.test(r)) return '概览 · 来自旁白笔记 · view.html 超过 64 KB';
+        if (/^no\s+view\.html\s+yet$/i.test(r)) return '概览 · 来自旁白笔记 · 尚无 view.html';
+        if (/^loading\s+the\s+narrator\s+view$/i.test(r)) return '概览 · 来自旁白笔记 · 正在加载旁白视图';
+        const failM = r.match(/^the\s+narrator['’]s\s+view\s+failed\s+\((.+)\)$/i);
+        if (failM) return '概览 · 来自旁白笔记 · 旁白视图加载失败（' + failM[1] + '）';
+        return '概览 · 来自旁白笔记 · ' + reason;
+      });
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -3036,7 +3235,7 @@
       return replaceTrimmed(text, trimmed, fixed);
     }
 
-    if (/^Failed to (create|save|unarchive|delete) (project|workspace|settings|project settings|project permissions|cloud permission settings|configuration):\s*(.+)$/i.test(trimmed)) {
+    if (/^Failed to (create|save|unarchive|delete) (project|workspace|settings|project settings|project permissions|cloud permission settings|project Google3 configuration|configuration):\s*(.+)$/i.test(trimmed)) {
       const actMap2352 = { create: '创建', save: '保存', unarchive: '取消归档', delete: '删除' };
       const targetMap2352 = {
         project: '项目',
@@ -3045,10 +3244,11 @@
         'project settings': '项目设置',
         'project permissions': '项目权限',
         'cloud permission settings': '云端权限设置',
+        'project google3 configuration': '项目 Google3 配置',
         configuration: '配置',
       };
       const fixed = trimmed.replace(
-        /^Failed to (create|save|unarchive|delete) (project|workspace|settings|project settings|project permissions|cloud permission settings|configuration):\s*(.+)$/i,
+        /^Failed to (create|save|unarchive|delete) (project|workspace|settings|project settings|project permissions|cloud permission settings|project Google3 configuration|configuration):\s*(.+)$/i,
         (_m, act, target, detail) =>
           (actMap2352[act.toLowerCase()] || act) + (targetMap2352[target.toLowerCase()] || target) + '失败：' + detail
       );
@@ -3114,6 +3314,869 @@
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    // ===== Antigravity v2.36.0 动态规则：远程控制实例/环境变量密钥/Feed 信息流/线程回应/预览端口/工作区与操作报错 =====
+    if (/^Failed to load instances:\s*(.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Failed to load instances:\s*(.+)$/,
+        (_m, detail) => '加载实例失败：' + detail
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Project:\s*(.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Project:\s*(.+)$/,
+        (_m, name) => '项目：' + name
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(Replace|Add) (environment variable|network secret|secret):\s*(.+)$/.test(trimmed)) {
+      const kindMap236 = {
+        'environment variable': '环境变量',
+        'network secret': '网络密钥',
+        secret: '密钥',
+      };
+      const fixed = trimmed.replace(
+        /^(Replace|Add) (environment variable|network secret|secret):\s*(.+)$/,
+        (_m, act, kind, label) => (act === 'Replace' ? '替换' : '添加') + (kindMap236[kind] || kind) + '：' + label
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Please fill in all required fields:\s*(.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Please fill in all required fields:\s*(.+)$/,
+        (_m, fields) => '请填写所有必填字段：' + fields
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Environment variable "([^"]+)" is reserved by the system and cannot be used\. Choose a different (key|name)\.$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Environment variable "([^"]+)" is reserved by the system and cannot be used\. Choose a different (key|name)\.$/,
+        (_m, name, unit) => '环境变量“' + name + '”为系统保留名称，无法使用，请换一个' + (unit === 'key' ? '键名' : '名称') + '。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Environment variable "([^"]+)" is already used by (.+) in this scope\. Choose a different (key|name|an Environment Variable|a Network Secret) or (delete|replace|update) the existing credential\.$/.test(trimmed)) {
+      const targetKindMap236 = {
+        'an Environment Variable': '环境变量',
+        'a Network Secret': '网络密钥',
+        'another credential': '其他凭证',
+      };
+      const unitMap236 = {
+        key: '键名',
+        name: '名称',
+        'an Environment Variable': '环境变量',
+        'a Network Secret': '网络密钥',
+      };
+      const actMap236 = { delete: '删除', replace: '替换', update: '更新' };
+      const fixed = trimmed.replace(
+        /^Environment variable "([^"]+)" is already used by (.+) in this scope\. Choose a different (key|name|an Environment Variable|a Network Secret) or (delete|replace|update) the existing credential\.$/,
+        (_m, name, owner, unit, act) => {
+          let ownerCn = owner;
+          if (ownerCn.startsWith('an Environment Variable')) {
+            ownerCn = '环境变量' + ownerCn.slice('an Environment Variable'.length);
+          } else if (ownerCn.startsWith('a Network Secret')) {
+            ownerCn = '网络密钥' + ownerCn.slice('a Network Secret'.length);
+          } else if (targetKindMap236[ownerCn]) {
+            ownerCn = targetKindMap236[ownerCn];
+          }
+          return '环境变量“' + name + '”在当前作用域内已被 ' + ownerCn + ' 占用，请换一个' + (unitMap236[unit] || unit) + '，或' + (actMap236[act] || act) + '现有凭证。';
+        }
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+)\s+agents?\s+(?:is|are)\s+working quietly in the background\. Anything that needs your input will show up here\.$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(\d+)\s+agents?\s+(?:is|are)\s+working quietly in the background\. Anything that needs your input will show up here\.$/,
+        (_m, n) => n + ' 个智能体正在后台静默运行。任何需要你确认的内容都会显示在这里。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Looks good on (.+?) — go ahead and proceed\.$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Looks good on (.+?) — go ahead and proceed\.$/,
+        (_m, artifact) => '关于“' + artifact + '”的内容没有问题 — 请继续执行。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Running [“"](.+?)[”"] now$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Running [“"](.+?)[”"] now$/,
+        (_m, name) => '正在立即运行“' + name + '”'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+)\s+of\s+(\d+)\s+steps done$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(\d+)\s+of\s+(\d+)\s+steps done$/,
+        (_m, done, total) => '已完成 ' + done + ' / ' + total + ' 步'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Restore (\d+) cleared$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Restore (\d+) cleared$/,
+        (_m, n) => '恢复已清除的 ' + n + ' 项'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Reply in thread to (.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Reply in thread to (.+)$/,
+        (_m, user) => '在线程中回复 ' + user
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^You reacted with (.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^You reacted with (.+)$/,
+        (_m, emoji) => '你添加了回应 ' + emoji
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^([^:\r\n]{1,160}) reacted with (thumbs up|thumbs down|eyes|heart|[^\x00-\x7F\s]{1,12})$/.test(trimmed)) {
+      const mReact = trimmed.match(/^([^:\r\n]{1,160}) reacted with (thumbs up|thumbs down|eyes|heart|[^\x00-\x7F\s]{1,12})$/);
+      const rawActors = mReact[1];
+      const reactEmoji = mReact[2];
+      const isGroupActor = rawActors === '1 person' ||
+        /^\d+ people$/.test(rawActors) ||
+        /(?:,\s+|\s+)and\s+/.test(rawActors);
+      if (isGroupActor || rawActors.length <= 40) {
+        let actorsCn = rawActors;
+        if (actorsCn === '1 person') {
+          actorsCn = '1 人';
+        } else if (/^(\d+) people$/.test(actorsCn)) {
+          actorsCn = actorsCn.replace(/^(\d+) people$/, (_pm, n) => n + ' 人');
+        } else if (/^(.+),\s+and (\d+) others?$/.test(actorsCn)) {
+          actorsCn = actorsCn.replace(/^(.+),\s+and (\d+) others?$/, (_pm, names, n) =>
+            names.replace(/^You\b/, '你').replace(/,\s+/g, '、') + ' 以及其他 ' + n + ' 人'
+          );
+        } else if (/^(.+) and (\d+) others?$/.test(actorsCn)) {
+          actorsCn = actorsCn.replace(/^(.+) and (\d+) others?$/, (_pm, name, n) =>
+            name.replace(/^You\b/, '你') + ' 以及其他 ' + n + ' 人'
+          );
+        } else if (/^(.+),\s+and (.+)$/.test(actorsCn)) {
+          actorsCn = actorsCn.replace(/^(.+),\s+and (.+)$/, (_pm, names, last) =>
+            names.replace(/^You\b/, '你').replace(/,\s+/g, '、') + ' 和 ' + last
+          );
+        } else if (/^(.+) and (.+)$/.test(actorsCn)) {
+          actorsCn = actorsCn.replace(/^(.+) and (.+)$/, (_pm, first, second) =>
+            first.replace(/^You\b/, '你') + ' 和 ' + second
+          );
+        }
+        const fixed = actorsCn + (/[\u4e00-\u9fa5]$/.test(actorsCn) ? '' : ' ') + '添加了回应 ' + reactEmoji;
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }
+
+    if (/^(.+?) \((\d+)\), click to remove your reaction$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(.+?) \((\d+)\), click to remove your reaction$/,
+        (_m, emoji, count) => emoji + ' (' + count + ')，点击移除你的回应'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Remove (.+?) reaction$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Remove (.+?) reaction$/,
+        (_m, emoji) => '移除 ' + emoji + ' 回应'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(Copied|Copy) link to (.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(Copied|Copy) link to (.+)$/,
+        (_m, act, target) => (act === 'Copied' ? '已复制 ' : '复制 ') + target + ' 的链接'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Thread:\s*(.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Thread:\s*(.+)$/,
+        (_m, title) => '线程：' + title
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(Thread|Topic)\s+(?=[A-Za-z0-9_#-]{1,64}$)(?=[A-Za-z0-9_#-]*[\d_#-])([A-Za-z0-9_#-]+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(Thread|Topic)\s+([A-Za-z0-9_#-]{1,64})$/,
+        (_m, kind, id) => (kind === 'Thread' ? '线程 ' : '主题 ') + id
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+) (?:replies|reply)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(\d+) (?:replies|reply)$/,
+        (_m, n) => n + ' 条回复'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^No messages matching [“"](.+)[”"]( in loaded messages)?\.$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^No messages matching [“"](.+)[”"]( in loaded messages)?\.$/,
+        (_m, q, inLoaded) =>
+          inLoaded
+            ? '在已加载的消息中没有匹配“' + q + '”的结果。'
+            : '没有匹配“' + q + '”的消息。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Resume the conversation to start its workspace again, then start the server on port (\d+) and retry\.$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Resume the conversation to start its workspace again, then start the server on port (\d+) and retry\.$/,
+        (_m, port) => '请恢复对话以重新启动其工作区，然后在端口 ' + port + ' 上启动服务器后重试。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^No server is listening on port (\d+) inside the remote workspace\. Start it, or ask the agent to, then retry\.$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^No server is listening on port (\d+) inside the remote workspace\. Start it, or ask the agent to, then retry\.$/,
+        (_m, port) => '远程工作区内的端口 ' + port + ' 上没有正在监听的服务。请启动服务（或让智能体启动）后重试。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Work locally on (.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Work locally on (.+)$/,
+        (_m, target) => '在本地处理 ' + target
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (
+      /^Work in (.+)$/.test(trimmed) &&
+      !/^Work in (?:progress|a|an|the|this|your|my|our)\b/i.test(trimmed) &&
+      !/[.!?]$/.test(trimmed) &&
+      /(?:[\/\\:~]|\.[A-Za-z0-9_-])/.test(trimmed.slice(8))
+    ) {
+      const fixed = trimmed.replace(
+        /^Work in (.+)$/,
+        (_m, dir) => '工作目录：' + dir
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Checked out in (.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Checked out in (.+)$/,
+        (_m, branch) => '已检出至 ' + branch
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Automatically create a new (.+?) workspace when the conversation starts$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Automatically create a new (.+?) workspace when the conversation starts$/,
+        (_m, vcs) => '对话开始时自动创建新的 ' + vcs + ' 工作区'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Environment paused\. Click to resume it and load the ([^.!?\r\n]{1,40})\.$/.test(trimmed)) {
+      const envTargetMap = {
+        terminal: '终端', preview: '预览', diff: '差异', file: '文件', editor: '编辑器',
+        image: '图片', video: '视频', audio: '音频', media: '媒体',
+      };
+      const fixed = trimmed.replace(
+        /^Environment paused\. Click to resume it and load the ([^.!?\r\n]{1,40})\.$/,
+        (_m, target) => '环境已暂停，点击恢复以加载' + (envTargetMap[target.toLowerCase()] || target) + '。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Failed to load (terminal|preview|diff|file|editor|document|notebook|video|audio|logs|data|page|frame|view|content)$/i.test(trimmed)) {
+      const loadTargetMap = {
+        terminal: '终端', preview: '预览', diff: '差异', file: '文件', editor: '编辑器',
+        document: '文档', notebook: 'Notebook', video: '视频', audio: '音频',
+        logs: '日志', data: '数据', page: '页面', frame: '框架', view: '视图', content: '内容',
+      };
+      const fixed = trimmed.replace(
+        /^Failed to load ([a-z]+)$/i,
+        (_m, target) => '加载' + (loadTargetMap[target.toLowerCase()] || target) + '失败'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Failed to (update|remove|toggle) (agent|plugin):\s*(.+)$/i.test(trimmed)) {
+      const actMap236 = { update: '更新', remove: '移除', toggle: '切换' };
+      const objMap236 = { agent: '智能体', plugin: '插件' };
+      const fixed = trimmed.replace(
+        /^Failed to (update|remove|toggle) (agent|plugin):\s*(.+)$/i,
+        (_m, act, obj, detail) => (actMap236[act.toLowerCase()] || act) + (objMap236[obj.toLowerCase()] || obj) + '失败：' + detail
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Failed to (delete recordings|write MCP config):\s*(.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Failed to (delete recordings|write MCP config):\s*(.+)$/,
+        (_m, act, detail) => (act === 'delete recordings' ? '删除录音失败：' : '写入 MCP 配置失败：') + detail
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Error (submitting auth code|disconnecting MCP server|toggling MCP server|deleting MCP server|toggling tool):\s*(.+)$/.test(trimmed)) {
+      const errMap236 = {
+        'submitting auth code': '提交授权码',
+        'disconnecting MCP server': '断开 MCP 服务器',
+        'toggling MCP server': '切换 MCP 服务器',
+        'deleting MCP server': '删除 MCP 服务器',
+        'toggling tool': '切换工具',
+      };
+      const fixed = trimmed.replace(
+        /^Error (submitting auth code|disconnecting MCP server|toggling MCP server|deleting MCP server|toggling tool):\s*(.+)$/,
+        (_m, act, detail) => (errMap236[act] || act) + '出错：' + detail
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^This deletes (\d+) call recordings? \(([^)]+)\)(?: from your machine\. You can['’]t undo this\.| and cannot be undone\.)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^This deletes (\d+) call recordings? \(([^)]+)\)(?: from your machine\. You can['’]t undo this\.| and cannot be undone\.)$/,
+        (_m, n, size) =>
+          trimmed.includes('from your machine.')
+            ? '此操作将从你的设备中删除 ' + n + ' 条通话录音（' + size + '），且无法撤销。'
+            : '此操作将删除 ' + n + ' 条通话录音（' + size + '），且无法撤销。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Secret for a new ([^.!?\r\n]{1,60}) account$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Secret for a new ([^.!?\r\n]{1,60}) account$/,
+        (_m, provider) => '新 ' + provider + ' 账户的密钥'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^New secret for ([^\r\n]{1,100})$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^New secret for ([^\r\n]{1,100})$/,
+        (_m, target) => '新建密钥：' + target
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (
+      /^(Secret|Label|Authorization code|More) for ([^!?\r\n]{1,80})$/.test(trimmed) &&
+      !/^More for (?:you|your|me|my|us|our|them|their|everyone|everybody|all|details|info|information|now)(?:\s|$)/i.test(trimmed)
+    ) {
+      const prefixMap236 = {
+        Secret: '密钥：',
+        Label: '标签：',
+        'Authorization code': '授权码：',
+        More: '更多操作：',
+      };
+      const fixed = trimmed.replace(
+        /^(Secret|Label|Authorization code|More) for ([^!?\r\n]{1,80})$/,
+        (_m, kind, target) => (prefixMap236[kind] || kind + '：') + target
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Sign in to ([^.!?\r\n]{1,40}) remotely$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Sign in to ([^.!?\r\n]{1,40}) remotely$/,
+        (_m, target) => '远程登录到 ' + target
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Scroll to Bottom \((\d+) unread\)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Scroll to Bottom \((\d+) unread\)$/,
+        (_m, n) => '滚动到底部（' + n + ' 条未读）'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Still thinking, (\d+) seconds?$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Still thinking, (\d+) seconds?$/,
+        (_m, n) => '仍在思考中，已用时 ' + n + ' 秒'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Unfold lines (\d+)-(\d+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Unfold lines (\d+)-(\d+)$/,
+        (_m, start, end) => '展开第 ' + start + '-' + end + ' 行'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Edit comment:\s*(.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Edit comment:\s*(.+)$/,
+        (_m, comment) => '编辑评论：' + comment
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^App view for ([^.!?\r\n]{1,60})$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^App view for ([^.!?\r\n]{1,60})$/,
+        (_m, tool) => (tool === 'tool' ? '工具的应用视图' : tool + ' 的应用视图')
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Retry uploading (.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Retry uploading (.+)$/,
+        (_m, file) => '重试上传 ' + file
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Upload failed for (.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Upload failed for (.+)$/,
+        (_m, file) => file + ' 上传失败'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Open conversation ([^.!?\r\n]{1,60})$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Open conversation ([^.!?\r\n]{1,60})$/,
+        (_m, name) => '打开对话 ' + name
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Open the ([^.!?\r\n]{1,60}) plugin$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Open the ([^.!?\r\n]{1,60}) plugin$/,
+        (_m, name) => '打开 ' + name + ' 插件'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(Rejected|Suggested|Error) sending (.+?) to command$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(Rejected|Suggested|Error) sending (.+?) to command$/,
+        (_m, status, input) => {
+          if (status === 'Rejected') return '已拒绝向命令发送 ' + input;
+          if (status === 'Suggested') return '已建议向命令发送 ' + input;
+          return '向命令发送 ' + input + ' 出错';
+        }
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Error while running:\s*(.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Error while running:\s*(.+)$/,
+        (_m, cmd) => '运行出错：' + cmd
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Error while running ([^:\r\n]{1,60})$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Error while running ([^:\r\n]{1,60})$/,
+        (_m, target) => '运行 ' + target + ' 时出错'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Error while (saving|loading|deleting|creating|updating|connecting|disconnecting|syncing|uploading|downloading)$/i.test(trimmed)) {
+      const actGerundMap = {
+        saving: '保存', loading: '加载', deleting: '删除', creating: '创建',
+        updating: '更新', connecting: '连接', disconnecting: '断开连接',
+        syncing: '同步', uploading: '上传', downloading: '下载',
+      };
+      const fixed = trimmed.replace(
+        /^Error while ([a-z]+)$/i,
+        (_m, act) => (actGerundMap[act.toLowerCase()] || act) + '时出错'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(Generating|Generated|Generate) with (.+?) 🍌$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(Generating|Generated|Generate) with (.+?) 🍌$/,
+        (_m, state, model) => {
+          if (state === 'Generating') return '正在使用 ' + model + ' 生成 🍌';
+          if (state === 'Generated') return '已使用 ' + model + ' 生成 🍌';
+          return '使用 ' + model + ' 生成 🍌';
+        }
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(?:Web app|Language server|Release channel):\s*[^\r\n]+(?:\r?\n(?:Web app|Language server|Release channel):\s*[^\r\n]+)*$/.test(trimmed)) {
+      const keyMap236 = {
+        'Web app': 'Web 应用',
+        'Language server': '语言服务器',
+        'Release channel': '发布通道',
+      };
+      const fixed = trimmed.replace(
+        /^(Web app|Language server|Release channel):\s*([^\r\n]+)$/gm,
+        (_m, key, val) => (keyMap236[key] || key) + '：' + val
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+\+?)\s+match(?:es)?$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(\d+\+?)\s+match(?:es)?$/,
+        (_m, n) => n + ' 个匹配项'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+)\s+needing your input$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(\d+)\s+needing your input$/,
+        (_m, n) => n + ' 项需要你处理'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+)\s+tasks?\s+running$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(\d+)\s+tasks?\s+running$/,
+        (_m, n) => n + ' 个任务正在运行'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (
+      /^Configure\s+([^.!?\r\n]{1,60})$/.test(trimmed) &&
+      !/^Configure\s+(?:your|the|a|an|this|these|those|all|how|to|global|custom|default|local|remote|environment|network|project|workspace|settings?|permissions?|access|tools?)\b/i.test(trimmed) &&
+      !/\b(?:for|to|with|in|on|of|from|the|your)\b/i.test(trimmed.slice(10)) &&
+      !/^[a-z]+ [a-z]+/.test(trimmed.slice(10))
+    ) {
+      const fixed = trimmed.replace(
+        /^Configure\s+([^.!?\r\n]{1,60})$/,
+        (_m, target) => '配置 ' + target
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(Remove|Removed|Couldn['’]t remove) ([^\r\n]{1,100}) from Recent$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(Remove|Removed|Couldn['’]t remove) ([^\r\n]{1,100}) from Recent$/,
+        (_m, act, host) => {
+          if (act === 'Removed') return '已从最近记录中移除 ' + host;
+          if (act === 'Remove') return '从最近记录中移除 ' + host;
+          return '无法从最近记录中移除 ' + host;
+        }
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Cannot add folder:\s*"([^"]+)" is not a valid folder location\.$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Cannot add folder:\s*"([^"]+)" is not a valid folder location\.$/,
+        (_m, loc) => '无法添加文件夹：“' + loc + '”不是有效的文件夹路径。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Failed to resolve folder:\s*(.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Failed to resolve folder:\s*(.+)$/,
+        (_m, detail) => '解析文件夹失败：' + detail
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^A file already exists at (.+)\.$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^A file already exists at (.+)\.$/,
+        (_m, targetPath) => '路径 ' + targetPath + ' 处已存在同名文件。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Can[’']t create this path — [“"](.+?)[”"] is a file, not a folder\.$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Can[’']t create this path — [“"](.+?)[”"] is a file, not a folder\.$/,
+        (_m, name) => '无法创建此路径——“' + name + '”是一个文件，而非文件夹。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Couldn[’']t disconnect ([^:\r\n]{1,80}):\s*(.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Couldn[’']t disconnect ([^:\r\n]{1,80}):\s*(.+)$/,
+        (_m, target, detail) => '无法断开 ' + target + ' 的连接：' + detail
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(Restarted|Deleted) "([^"]+)"\.$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(Restarted|Deleted) "([^"]+)"\.$/,
+        (_m, act, name) => (act === 'Restarted' ? '已重启' : '已删除') + '“' + name + '”。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Created automation "([^"]+)"\.$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Created automation "([^"]+)"\.$/,
+        (_m, name) => '已创建自动化任务“' + name + '”。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Failed to (update|save|delete) "([^"]+)"$/.test(trimmed)) {
+      const failActMap236 = { update: '更新', save: '保存', delete: '删除' };
+      const fixed = trimmed.replace(
+        /^Failed to (update|save|delete) "([^"]+)"$/,
+        (_m, act, name) => (failActMap236[act] || act) + '“' + name + '”失败'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Failed to load page (\d+):\s*(.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Failed to load page (\d+):\s*(.+)$/,
+        (_m, page, detail) => '加载第 ' + page + ' 页失败：' + detail
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    // v2.37.0 与 Issue #110 动态规则（全部采用函数式替换以确保 $ 字符安全）
+    const mAvailPlan = trimmed.match(/^Available on (paid )?([^.\r\n]{2,80}) plans?(?:(\.\s+Not included with your current plan\.?)|(\.))$/);
+    if (mAvailPlan && (mAvailPlan[3] || mAvailPlan[1] || /\b(?:Google\s+AI|Pro|Ultra|Enterprise|Business|Team)\b/.test(mAvailPlan[2]))) {
+      const paidPrefix = mAvailPlan[1] ? '付费版 ' : ' ';
+      const plansCn = mAvailPlan[2]
+        .replace(/,\s+and\b/g, ' 和')
+        .replace(/\band\b/g, '和')
+        .replace(/,\s+or\b/g, ' 或')
+        .replace(/\bor\b/g, '或');
+      const fixed = mAvailPlan[3]
+        ? '仅适用于' + paidPrefix + plansCn + ' 套餐，当前套餐未包含。'
+        : '仅适用于' + paidPrefix + plansCn + ' 套餐。';
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Couldn['’]t load ([^\r\n]{1,60}) link title$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Couldn['’]t load ([^\r\n]{1,60}) link title$/,
+        (_m, provider) => '无法加载 ' + provider + ' 链接标题'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^You don['’]t have access to this ([^\r\n]{1,60}) link, so its title couldn['’]t be added\.$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^You don['’]t have access to this ([^\r\n]{1,60}) link, so its title couldn['’]t be added\.$/,
+        (_m, provider) => '你没有此 ' + provider + ' 链接的访问权限，因此无法添加其标题。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Timed out fetching the ([^\r\n]{1,60}) link['’]s title\.$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Timed out fetching the ([^\r\n]{1,60}) link['’]s title\.$/,
+        (_m, provider) => '获取 ' + provider + ' 链接标题超时。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Couldn['’]t fetch the ([^\r\n]{1,60}) link['’]s title\.$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Couldn['’]t fetch the ([^\r\n]{1,60}) link['’]s title\.$/,
+        (_m, provider) => '无法获取 ' + provider + ' 链接标题。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^React with (thumbs up|thumbs down|eyes|heart|(?=\S*[^\x00-\x7F])\S{1,16})$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^React with (thumbs up|thumbs down|eyes|heart|(?=\S*[^\x00-\x7F])\S{1,16})$/,
+        (_m, emoji) => '使用 ' + emoji + ' 回应'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+) people$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(\d+) people$/,
+        (_m, n) => n + ' 人'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+) others?$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(\d+) others?$/,
+        (_m, n) => '其他 ' + n + ' 人'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^and (\d+) others?$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^and (\d+) others?$/,
+        (_m, n) => '以及其他 ' + n + ' 人'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    const mOthersMulti = trimmed.match(/^([^\r\n]{1,160}),\s+and (\d+) others?$/);
+    if (mOthersMulti && !/[:/\\]|\.[a-z0-9]{1,6}\b/i.test(mOthersMulti[1])) {
+      const fixed = mOthersMulti[1].replace(/^You\b/, '你').replace(/,\s+/g, '、') + ' 以及其他 ' + mOthersMulti[2] + ' 人';
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    const mOthersSingle = trimmed.match(/^([^\r\n,]{1,80}) and (\d+) others?$/);
+    if (mOthersSingle && !/[:/\\]|\.[a-z0-9]{1,6}\b/i.test(mOthersSingle[1])) {
+      const fixed = mOthersSingle[1].replace(/^You\b/, '你') + ' 以及其他 ' + mOthersSingle[2] + ' 人';
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Retry loading sign-in for ([^\r\n]{1,80})$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Retry loading sign-in for ([^\r\n]{1,80})$/,
+        (_m, name) => '重试加载 ' + name + ' 的登录页面'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(Add|Enable) & apply ([^\r\n]{1,80})$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^(Add|Enable) & apply ([^\r\n]{1,80})$/,
+        (_m, act, name) => (act === 'Add' ? '添加并应用 ' : '启用并应用 ') + name
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Edit ([^\r\n]{1,80}) in chat$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Edit ([^\r\n]{1,80}) in chat$/,
+        (_m, name) => '在对话中编辑 ' + name
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (trimmed.includes('·')) {
+      const mPtr = trimmed.match(/^([^\r\n·]{1,60})(?:\s+·\s+(press|select|typing|scroll ↕|pointer|looking))?(?:\s+·\s+(waiting for the pointer))?$/);
+      if (mPtr && (mPtr[2] || mPtr[3])) {
+        const intentMap237 = {
+          press: '点击',
+          select: '选择',
+          typing: '输入中',
+          'scroll ↕': '滚动 ↕',
+          pointer: '指针',
+          looking: '查看中'
+        };
+        const fixed = mPtr[1].trimEnd() +
+          (mPtr[2] ? ' · ' + intentMap237[mPtr[2]] : '') +
+          (mPtr[3] ? ' · 等待光标' : '');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
     }
     // 5. 大小写不敏感词典查找与末尾标点剥离重拼（O(1)，命中写入 stringCache）
     const caseInsensitiveHit = lowerDictionary.get(trimmed.toLowerCase());
@@ -3244,12 +4307,34 @@
   const SWARM_PROTECTED_CLASSES = [
     'msg-body', 'mention', 'msg-author', 'o2-mauth', 'chip-name', 'o2-wchip',
     'hv-nm', 'ov-who', 'o2-runt', 'o2-runsum', 'o2-runnote', 'o2-donem',
-    'o2-mnow', 'o2-mrole', 'o2-rcap', 'o2-tvcap', 'o2-thg', 'o2-sttxt'
+    'o2-mnow', 'o2-mrole', 'o2-rcap', 'o2-tvcap', 'o2-thg', 'o2-sttxt',
+    'swarm-title', 'sys-text'
   ];
+
+  function findSwarmTitleElement(el) {
+    let cur = el;
+    let depth = 0;
+    while (cur && cur !== document.body && depth < 4) {
+      if (cur.nodeType === Node.ELEMENT_NODE && cur.classList && cur.classList.contains('swarm-title')) {
+        return cur;
+      }
+      cur = cur.parentElement;
+      depth++;
+    }
+    return null;
+  }
+
+  function isUntitledSwarmTitle(el) {
+    const txt = readShortTextNoReflow(el, 32).trim();
+    return txt === 'Untitled swarm' || txt === '未命名 Swarm';
+  }
 
   function isSwarmProtectedElement(el) {
     if (!el) return false;
     if (el.classList) {
+      if (el.classList.contains('swarm-title')) {
+        return !isUntitledSwarmTitle(el);
+      }
       for (let i = 0; i < SWARM_PROTECTED_CLASSES.length; i++) {
         if (el.classList.contains(SWARM_PROTECTED_CLASSES[i])) return true;
       }
@@ -3360,11 +4445,10 @@
       }
       cur = cur.parentElement;
     }
+    // 仅读取剥离图标后的纯文本（真实浏览器中零回流，避免 .google-symbols ligature 污染系统标题识别）
     const rawLabel = (
       headerEl.getAttribute('data-project-label') ||
-      headerEl.innerText ||
-      headerEl.textContent ||
-      ''
+      readElementLabelWithoutIcons(headerEl)
     ).trim().toLowerCase();
     if (rawLabel === 'unknown project' || rawLabel === '未知项目') {
       return true;
@@ -3396,6 +4480,25 @@
     'unknown workspace', '未知工作区',
     'new project', '新建项目',
     'new workspace', '新建工作区'
+  ]);
+  const PROJECT_SELECTOR_TRIGGER_FALLBACK_PLACEHOLDERS = new Set([
+    'select project', '选择项目',
+    'select workspace', '选择工作区',
+    'unknown project', '未知项目',
+    'unknown workspace', '未知工作区'
+  ]);
+  const PROJECT_SELECTOR_TRIGGER_ALL_PLACEHOLDERS = new Set([
+    'select project', '选择项目',
+    'select workspace', '选择工作区',
+    'no project', '无项目',
+    'new workspace', '新建工作区',
+    'unknown project', '未知项目',
+    'unknown workspace', '未知工作区'
+  ]);
+  const PROJECT_SELECTOR_ITEM_TESTIDS = new Set([
+    'project-selector-item',
+    'project-selector-clone-remote-item',
+    'project-selector-clone-local-item'
   ]);
   const EDIT_PROJECT_NAME_ARIA_RE = /^(?:Edit\s+(?:project|workspace)\s+name|编辑\s*(?:项目|工作区)\s*名称?)$/i;
   const PROJECT_BREADCRUMB_ARIA_RE = /^(?:(?:Project|Workspace)\s*:\s*|(?:项目|工作区)\s*[:：]\s*)/i;
@@ -3456,10 +4559,69 @@
     return false;
   }
 
+  function readElementTextNoReflow(el) {
+    if (!el) return '';
+    if (typeof el.textContent === 'string') return el.textContent;
+    return el.innerText || '';
+  }
+
+  const SHORT_TEXT_SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'SVG', 'MATH']);
+
+  // 有界短文本读取：最多访问 24 个元素或收集 48 个字符即早退，跳过 SVG/STYLE/SCRIPT 子树并在跨元素拼接时保留空白分隔
+  function readShortTextNoReflow(el, maxLen = 48) {
+    if (!el) return '';
+    if (!el.childNodes || el.childNodes.length === 0) {
+      return readElementTextNoReflow(el);
+    }
+    let acc = '';
+    let prevTextParent = null;
+    const stack = [el];
+    let visited = 0;
+    while (stack.length > 0) {
+      const cur = stack.pop();
+      if (!cur) continue;
+      if (cur.nodeType === Node.TEXT_NODE) {
+        const raw = cur.nodeValue;
+        if (raw) {
+          const normalized = acc.length === 0 ? raw.replace(/^\s+/, '') : raw;
+          if (normalized) {
+            if (
+              acc.length > 0 &&
+              cur.parentElement !== prevTextParent &&
+              !/\s$/.test(acc) &&
+              !/^\s/.test(normalized)
+            ) {
+              acc += ' ';
+            }
+            acc += normalized;
+            prevTextParent = cur.parentElement || null;
+            if (acc.length > maxLen) return acc;
+          }
+        }
+      } else if (cur.nodeType === Node.ELEMENT_NODE && cur.childNodes) {
+        const tag = (cur.tagName || '').toUpperCase();
+        if (cur !== el && SHORT_TEXT_SKIP_TAGS.has(tag)) continue;
+        if (++visited > 24) return acc + '\uFFFF';
+        for (let i = cur.childNodes.length - 1; i >= 0; i--) {
+          stack.push(cur.childNodes[i]);
+        }
+      }
+    }
+    return acc;
+  }
+
   function isProjectGlyphLabelSelf(cur) {
     if (!cur || cur.nodeType !== Node.ELEMENT_NODE) return false;
-    // 保护回退为 google-symbols 字体图标的 [data-project-glyph] 节点自身（避免 ligature 如 "folder"/"cloud" 被译为汉字破坏图标）
+    // 保护回退为 google-symbols 字体图标的 [data-project-glyph] 与图标 [data-project-icon] 节点自身（避免 ligature 如 "folder"/"cloud" 被译为汉字破坏图标）
     if (hasAttr(cur, 'data-project-glyph')) {
+      return true;
+    }
+    if (
+      !isProjectHeaderElement(cur) &&
+      hasAttr(cur, 'data-project-icon') &&
+      cur.classList &&
+      (cur.classList.contains('google-symbols') || cur.classList.contains('material-symbols-outlined'))
+    ) {
       return true;
     }
     if ((cur.tagName || '').toUpperCase() !== 'SPAN') {
@@ -3467,7 +4629,7 @@
     }
     const prev = getPreviousElementSibling(cur);
     if (!isProjectGlyphIconNode(prev)) return false;
-    const rawLabel = (cur.innerText || cur.textContent || '').trim().toLowerCase();
+    const rawLabel = readElementTextNoReflow(cur).trim().toLowerCase();
     return !PROJECT_PLACEHOLDER_LABELS.has(rawLabel);
   }
 
@@ -3499,7 +4661,7 @@
       }
     }
     if (!headingEl) return false;
-    const text = (headingEl.innerText || headingEl.textContent || '').trim().toLowerCase();
+    const text = readElementTextNoReflow(headingEl).trim().toLowerCase();
     return allowedTitles.has(text);
   }
 
@@ -3514,7 +4676,7 @@
   // 2) 兼容桌面设置侧栏（settings-sidebar）：保留顶部 Settings 下官方 Developer、Show All、Not in Project 及底部 Provide Feedback 正常汉化
   function isSettingsProjectNavButton(navBtn) {
     if (!isSettingsNavButton(navBtn)) return false;
-    const rawLabel = (navBtn.innerText || navBtn.textContent || '').trim().toLowerCase();
+    const rawLabel = readElementLabelWithoutIcons(navBtn).trim().toLowerCase();
     if (PROJECT_PLACEHOLDER_LABELS.has(rawLabel)) return false;
 
     // 窄屏平铺模式：向前仅跨越同类 settings-nav-item-* 按钮，遇到 <h2> 容器即判定，遇其他隔断元素立即停止
@@ -3578,7 +4740,7 @@
     }
     const aria = (next.getAttribute('aria-label') || '').trim();
     if (!EDIT_PROJECT_NAME_ARIA_RE.test(aria)) return false;
-    const rawLabel = (cur.innerText || cur.textContent || '').trim().toLowerCase();
+    const rawLabel = readElementTextNoReflow(cur).trim().toLowerCase();
     return !PROJECT_PLACEHOLDER_LABELS.has(rawLabel);
   }
 
@@ -3599,7 +4761,7 @@
     if (seg.getAttribute('data-testid') !== 'breadcrumb-segment') return false;
     const aria = (seg.getAttribute('aria-label') || '').trim();
     if (!PROJECT_BREADCRUMB_ARIA_RE.test(aria)) return false;
-    const rawLabel = (seg.innerText || seg.textContent || '').trim().toLowerCase();
+    const rawLabel = readElementLabelWithoutIcons(seg).trim().toLowerCase();
     return !BREADCRUMB_PLACEHOLDER_LABELS.has(rawLabel);
   }
 
@@ -3622,13 +4784,242 @@
     return false;
   }
 
+  function isFontIconElement(el) {
+    return Boolean(
+      el &&
+      el.nodeType === Node.ELEMENT_NODE &&
+      el.classList &&
+      (el.classList.contains('google-symbols') || el.classList.contains('material-symbols-outlined'))
+    );
+  }
+
+  function isIconOrBadgeElement(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE) return false;
+    const tag = (el.tagName || '').toUpperCase();
+    if (tag === 'SVG' || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'MATH') {
+      return true;
+    }
+    if (
+      hasAttr(el, 'data-project-icon') ||
+      hasAttr(el, 'data-project-glyph') ||
+      hasAttr(el, 'data-icon')
+    ) {
+      return true;
+    }
+    if (el.getAttribute) {
+      const tid = el.getAttribute('data-testid');
+      if (tid === 'menu-item-check' || tid === 'project-selector-trigger-badge' || tid === 'project-selector-item-badge') {
+        return true;
+      }
+    }
+    if (el.classList && (el.classList.contains('google-symbols') || el.classList.contains('material-symbols-outlined'))) {
+      return true;
+    }
+    return false;
+  }
+
+  function hasDescendantProjectIcon(rootEl) {
+    if (!rootEl || !rootEl.childNodes) return false;
+    const stack = [rootEl];
+    let visited = 0;
+    while (stack.length > 0 && visited < 16) {
+      const cur = stack.pop();
+      if (!cur || cur.nodeType !== Node.ELEMENT_NODE) continue;
+      visited++;
+      if (cur !== rootEl && hasAttr(cur, 'data-project-icon')) return true;
+      if (cur.childNodes) {
+        for (let i = cur.childNodes.length - 1; i >= 0; i--) {
+          if (cur.childNodes[i] && cur.childNodes[i].nodeType === Node.ELEMENT_NODE) {
+            stack.push(cur.childNodes[i]);
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  function readElementLabelWithoutIcons(rootEl) {
+    if (!rootEl) return '';
+    if (!rootEl.childNodes || rootEl.childNodes.length === 0) {
+      return readElementTextNoReflow(rootEl);
+    }
+    let acc = '';
+    const stack = [rootEl];
+    let visited = 0;
+    while (stack.length > 0 && visited < 24) {
+      const cur = stack.pop();
+      if (!cur) continue;
+      if (cur.nodeType === Node.TEXT_NODE) {
+        if (cur.nodeValue) acc += cur.nodeValue;
+      } else if (cur.nodeType === Node.ELEMENT_NODE) {
+        if (cur !== rootEl && isIconOrBadgeElement(cur)) continue;
+        visited++;
+        if (cur.childNodes) {
+          for (let i = cur.childNodes.length - 1; i >= 0; i--) {
+            stack.push(cur.childNodes[i]);
+          }
+        }
+      }
+    }
+    return acc;
+  }
+
+  function isProjectSelectorTriggerSelf(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE || !el.getAttribute) return false;
+    if (el.getAttribute('data-testid') !== 'project-selector-trigger') return false;
+    const rawLabel = readElementLabelWithoutIcons(el).trim().toLowerCase();
+    if (!rawLabel) return false;
+    if (hasDescendantProjectIcon(el)) {
+      return !PROJECT_SELECTOR_TRIGGER_FALLBACK_PLACEHOLDERS.has(rawLabel);
+    }
+    return !PROJECT_SELECTOR_TRIGGER_ALL_PLACEHOLDERS.has(rawLabel);
+  }
+
+  function findProjectSelectorItemAncestor(el) {
+    let cur = el;
+    let depth = 0;
+    while (cur && cur !== document.body && depth < 4) {
+      if (cur.nodeType === Node.ELEMENT_NODE && cur.getAttribute) {
+        const tid = cur.getAttribute('data-testid');
+        if (tid && PROJECT_SELECTOR_ITEM_TESTIDS.has(tid)) {
+          return { item: cur, testId: tid, depth };
+        }
+        // 绝不误伤下拉项右侧悬停设置按钮（如 Project Settings）
+        if ((cur.tagName || '').toUpperCase() === 'BUTTON' && tid === 'project-selector-item-settings') {
+          return null;
+        }
+      }
+      cur = cur.parentElement;
+      depth++;
+    }
+    return null;
+  }
+
+  function hasDirectButtonOrCheckChild(el) {
+    if (!el || !el.childNodes) return false;
+    for (let i = 0; i < el.childNodes.length; i++) {
+      const ch = el.childNodes[i];
+      if (!ch || ch.nodeType !== Node.ELEMENT_NODE) continue;
+      if ((ch.tagName || '').toUpperCase() === 'BUTTON') return true;
+      if (ch.getAttribute && ch.getAttribute('data-testid') === 'menu-item-check') return true;
+    }
+    return false;
+  }
+
+  function isMultiRowFlexColContainer(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE) return false;
+    if (el.classList && el.classList.contains('flex-col')) return true;
+    if (!el.childNodes) return false;
+    let spanChildren = 0;
+    for (let i = 0; i < el.childNodes.length; i++) {
+      const ch = el.childNodes[i];
+      if (ch && ch.nodeType === Node.ELEMENT_NODE && (ch.tagName || '').toUpperCase() === 'SPAN') {
+        spanChildren++;
+        if (spanChildren >= 2) return true;
+      }
+    }
+    return false;
+  }
+
+  // 项目选择器下拉列表项与克隆子菜单项中的项目名 <span>：
+  // 精准保护项目名与 title，同时保留右侧设置按钮（Project Settings）与克隆副标题（Clone locally / Open in Remote / Cloning locally…）正常汉化
+  function isProjectSelectorItemLabelSelf(cur) {
+    if (!cur || cur.nodeType !== Node.ELEMENT_NODE || (cur.tagName || '').toUpperCase() !== 'SPAN') {
+      return false;
+    }
+    if (isIconOrBadgeElement(cur)) return false;
+    if (cur.classList && cur.classList.contains('ml-auto')) return false;
+    const info = findProjectSelectorItemAncestor(cur.parentElement);
+    if (!info) return false;
+
+    if (info.testId === 'project-selector-item') {
+      if (info.depth !== 0 || hasDirectButtonOrCheckChild(cur)) return false;
+      const rawLabel = readElementLabelWithoutIcons(cur).trim().toLowerCase();
+      return Boolean(rawLabel) && !PROJECT_PLACEHOLDER_LABELS.has(rawLabel);
+    }
+
+    // project-selector-clone-remote-item / project-selector-clone-local-item
+    if (info.depth === 0) {
+      if (hasDirectButtonOrCheckChild(cur) || isMultiRowFlexColContainer(cur)) return false;
+      const rawLabel = readElementLabelWithoutIcons(cur).trim().toLowerCase();
+      return Boolean(rawLabel) && !PROJECT_PLACEHOLDER_LABELS.has(rawLabel);
+    }
+    if (info.depth === 1) {
+      const parent = cur.parentElement;
+      if (!parent || (parent.classList && parent.classList.contains('ml-auto'))) return false;
+      if (getPreviousElementSibling(cur)) return false;
+      const rawLabel = readElementLabelWithoutIcons(cur).trim().toLowerCase();
+      return Boolean(rawLabel) && !PROJECT_PLACEHOLDER_LABELS.has(rawLabel);
+    }
+    if (info.depth === 2) {
+      const slot = cur.parentElement;
+      const container = slot && slot.parentElement;
+      if (!slot || !container || (container.classList && container.classList.contains('ml-auto'))) return false;
+      if (getPreviousElementSibling(slot)) return false;
+      const rawLabel = readElementLabelWithoutIcons(cur).trim().toLowerCase();
+      return Boolean(rawLabel) && !PROJECT_PLACEHOLDER_LABELS.has(rawLabel);
+    }
+    return false;
+  }
+
+  function isProjectSelectorItemLabelElement(el) {
+    let cur = el;
+    let depth = 0;
+    while (cur && cur !== document.body && depth < 3) {
+      if (isProjectSelectorItemLabelSelf(cur)) return true;
+      cur = cur.parentElement;
+      depth++;
+    }
+    return false;
+  }
+
+  function isConversationProjectMenuItemSelf(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE || !el.getAttribute) return false;
+    const tid = el.getAttribute('data-testid') || '';
+    if (!tid.startsWith('conversation-project-')) return false;
+    const rawLabel = readElementLabelWithoutIcons(el).trim().toLowerCase();
+    return Boolean(rawLabel) && !PROJECT_PLACEHOLDER_LABELS.has(rawLabel);
+  }
+
+  // 单次有界上溯（最多 6 层）合并判定项目选择器触发器、下拉列表项与移动对话项目菜单，避免在普通长对话节点上重复三次爬树
+  function isProtectedSelectorOrMenuProjectElement(el) {
+    let cur = el;
+    let depth = 0;
+    let hitSettingsBtn = false;
+    while (cur && cur !== document.body && depth < 6) {
+      if (cur.nodeType === Node.ELEMENT_NODE && cur.getAttribute) {
+        const tid = cur.getAttribute('data-testid');
+        if (tid) {
+          if (depth < 4 && tid === 'project-selector-trigger') {
+            return isProjectSelectorTriggerSelf(cur);
+          }
+          if (depth < 4 && tid.startsWith('conversation-project-')) {
+            return isConversationProjectMenuItemSelf(cur);
+          }
+          if ((cur.tagName || '').toUpperCase() === 'BUTTON' && tid === 'project-selector-item-settings') {
+            hitSettingsBtn = true;
+          }
+          if (!hitSettingsBtn && PROJECT_SELECTOR_ITEM_TESTIDS.has(tid)) {
+            return isProjectSelectorItemLabelElement(el);
+          }
+        }
+      }
+      cur = cur.parentElement;
+      depth++;
+    }
+    return false;
+  }
+
   // 仅判断当前元素自身（供 isNonComposerProtectedSelf 在外层祖先遍历中 O(1) 调用，避免 O(D^2) 嵌套爬树）
   function isProtectedProjectNameSelf(el) {
     return (
       isProjectGlyphLabelSelf(el) ||
       isSettingsProjectNavButton(el) ||
       isSettingsProjectTitleSelf(el) ||
-      isProjectBreadcrumbSegmentSelf(el)
+      isProjectBreadcrumbSegmentSelf(el) ||
+      isProjectSelectorTriggerSelf(el) ||
+      isProjectSelectorItemLabelSelf(el) ||
+      isConversationProjectMenuItemSelf(el)
     );
   }
 
@@ -3637,7 +5028,8 @@
       isProjectGlyphLabelElement(el) ||
       isSettingsProjectNavItem(el) ||
       isSettingsProjectTitleElement(el) ||
-      isProjectBreadcrumbSegment(el)
+      isProjectBreadcrumbSegment(el) ||
+      isProtectedSelectorOrMenuProjectElement(el)
     );
   }
 
@@ -3660,7 +5052,7 @@
 
     // 绝对禁止翻译的脚本/样式/矢量图/公式/行内代码/预格式化代码块标签
     const skipTags = ['SCRIPT', 'STYLE', 'NOSCRIPT', 'KBD', 'SAMP', 'VAR', 'SVG', 'MATH', 'CODE', 'PRE', 'INPUT', 'TEXTAREA'];
-    if (skipTags.includes(upperTag)) {
+    if (skipTags.includes(upperTag) || isFontIconElement(element)) {
       skipCache.set(element, true);
       return true;
     }
@@ -3680,10 +5072,16 @@
       return true;
     }
 
+    // Swarm 标题容器 (.swarm-title) 为动态复用节点：仅放行精确占位符 "Untitled swarm"，用户自定义标题一律保护且不写入 skipCache 防止缓存毒化
+    const swarmTitleEl = findSwarmTitleElement(element);
+    if (swarmTitleEl) {
+      return !isUntitledSwarmTitle(swarmTitleEl);
+    }
+
     // 斜杠命令与提及建议菜单触发词标签（动态复用节点，绝不写入 skipCache 防止缓存毒化）
     const isMenuOptionLabel = element.closest && element.closest('[data-testid="menu-option-label"]');
     if (isMenuOptionLabel) {
-      const labelText = (isMenuOptionLabel.innerText || isMenuOptionLabel.textContent || '').trim();
+      const labelText = readElementTextNoReflow(isMenuOptionLabel).trim();
       return !MENTION_CATEGORIES.has(labelText);
     }
 
@@ -3701,8 +5099,19 @@
       return false;
     }
 
+    // 受保护区命中缓存快速返回：已确认处于代码/Markdown正文/用户消息/思考链内部时，绝不再拼接子树文本
+    if (skipCache.get(element) === true) {
+      return true;
+    }
+
     // 选中文本快捷引用气泡（Quote / Ask /btw）与执行步骤状态药丸（必须校验不处于代码/Markdown正文/用户消息/思考链等受保护容器内，依赖动态文本不写 skipCache）
-    const textContent = (element.innerText || element.textContent || '').trim();
+    // 仅对轻量叶子/浅容器读取 textContent（零回流），彻底避免对 document.body / 超长对话容器反复序列化整棵子树文本
+    const canBeShortPill =
+      element !== document.body &&
+      element !== document.documentElement &&
+      !(element.childElementCount > 4) &&
+      !(element.childNodes && element.childNodes.length > 8);
+    const textContent = canBeShortPill ? readShortTextNoReflow(element, 48).trim() : '';
     const isQuoteOrBtwBubble = textContent.length <= 40 && /^(?:Quote|Ask(?:\s+|\s*\/\s*)btw)(?:\s+(?:Ctrl|Cmd)(?:\+[a-zA-Z0-9]+)+)?$/i.test(textContent);
     const isActionPill = textContent.length <= 40 && /^(Explored|Exploring|Ran|Run|Running|Viewed|Viewing|Edited|Editing|Thought|Thinking|Working|Done|Analyzed|Analyzing|Created|Creating|Deleted|Deleting|Waiting|Rejected|Errored|Completed|Used)(\s+(command|commands|files?|tools?|artifacts?))?$/i.test(textContent);
     if (isQuoteOrBtwBubble || isActionPill) {
@@ -3710,7 +5119,7 @@
       let checkCur = element;
       while (checkCur && checkCur !== document.body) {
         const curTag = (checkCur.tagName || '').toUpperCase();
-        if (CODE_OR_LITERAL_TAGS.has(curTag) || isSwarmProtectedElement(checkCur) || isProtectedMarkdownElement(checkCur)) {
+        if (CODE_OR_LITERAL_TAGS.has(curTag) || isFontIconElement(checkCur) || isSwarmProtectedElement(checkCur) || isProtectedMarkdownElement(checkCur)) {
           inProtectedAncestor = true;
           break;
         }
@@ -3779,7 +5188,7 @@
       }
 
       const curTag = (cur.tagName || '').toUpperCase();
-      if (CODE_OR_LITERAL_TAGS.has(curTag) || isProtectedMarkdownElement(cur)) {
+      if (CODE_OR_LITERAL_TAGS.has(curTag) || isFontIconElement(cur) || isProtectedMarkdownElement(cur)) {
         shouldSkip = true;
         break;
       }
@@ -3856,6 +5265,14 @@
   // 已处理文本节点记忆化 WeakMap（记录 node -> 上次处理后的 nodeValue，消除窗口 focus 时未变化英文段落重复扫描）
   const translatedNodes = new WeakMap();
 
+  // 仅在值发生实际变化时才写入 TextNode.nodeValue，严格遵循 WHATWG DOM §4.10 规范避免同值写入触发无意义 characterData 死循环
+  function setTextNodeValueIfChanged(node, val) {
+    if (node.nodeValue !== val) {
+      node.nodeValue = val;
+    }
+    translatedNodes.set(node, val);
+  }
+
   // 组合句翻译兜底（支持原英文锚点与已翻译内联锚点双向定位，不增删任何 Element 节点）
   function tryCombinedSentenceTranslation(element) {
     if (!element || element.nodeType !== Node.ELEMENT_NODE) return false;
@@ -3898,21 +5315,156 @@
         const post = (children[2].nodeValue || '').trim();
         if (mid && (post === '.' || post === '。' || post === '')) {
           if (/^Site data cleared for$/i.test(pre)) {
-            children[0].nodeValue = '已清除 ';
-            children[2].nodeValue = ' 的站点数据。';
-            translatedNodes.set(children[0], '已清除 ');
+            setTextNodeValueIfChanged(children[0], '已清除 ');
             translatedNodes.set(children[1], children[1].nodeValue);
-            translatedNodes.set(children[2], ' 的站点数据。');
+            setTextNodeValueIfChanged(children[2], ' 的站点数据。');
             return true;
           }
           if (/^Could not clear site data for$/i.test(pre)) {
-            children[0].nodeValue = '无法清除 ';
-            children[2].nodeValue = ' 的站点数据。';
-            translatedNodes.set(children[0], '无法清除 ');
+            setTextNodeValueIfChanged(children[0], '无法清除 ');
             translatedNodes.set(children[1], children[1].nodeValue);
-            translatedNodes.set(children[2], ' 的站点数据。');
+            setTextNodeValueIfChanged(children[2], ' 的站点数据。');
             return true;
           }
+        }
+      }
+      // 兼容 React 连续两段/三段文本节点（如 gad() 克隆子菜单空态：{"No matching "}{projectNoun}）
+      // 严格按 React 静态前缀/动态名词槽位原位写入，避免后续动态切换 projects -> workspaces 时发生串味拼接
+      if (children.length === 2 && children.every(c => c.nodeType === Node.TEXT_NODE)) {
+        const rawPre = children[0].nodeValue || '';
+        const rawNoun = children[1].nodeValue || '';
+        const pre = rawPre.trim();
+        const noun = rawNoun.trim().toLowerCase();
+        const isEnPre = /^No matching$/i.test(pre) && (/\s$/.test(rawPre) || /^\s/.test(rawNoun));
+        const isZhPre = pre === '没有匹配的';
+        if (isEnPre || isZhPre) {
+          if (noun === 'projects' || noun === '项目') {
+            setTextNodeValueIfChanged(children[0], '没有匹配的');
+            setTextNodeValueIfChanged(children[1], '项目');
+            return true;
+          }
+          if (noun === 'workspaces' || noun === '工作区') {
+            setTextNodeValueIfChanged(children[0], '没有匹配的');
+            setTextNodeValueIfChanged(children[1], '工作区');
+            return true;
+          }
+        }
+      }
+      if (children.length === 3 && children.every(c => c.nodeType === Node.TEXT_NODE)) {
+        const pre = (children[0].nodeValue || '').trim();
+        const mid = children[1].nodeValue || '';
+        const noun = (children[2].nodeValue || '').trim().toLowerCase();
+        const isEnPre = /^No matching$/i.test(pre) && /^\s+$/.test(mid);
+        const isZhPre = pre === '没有匹配的' && mid.trim() === '';
+        if (isEnPre || isZhPre) {
+          if (noun === 'projects' || noun === '项目') {
+            setTextNodeValueIfChanged(children[0], '没有匹配的');
+            setTextNodeValueIfChanged(children[1], '');
+            setTextNodeValueIfChanged(children[2], '项目');
+            return true;
+          }
+          if (noun === 'workspaces' || noun === '工作区') {
+            setTextNodeValueIfChanged(children[0], '没有匹配的');
+            setTextNodeValueIfChanged(children[1], '');
+            setTextNodeValueIfChanged(children[2], '工作区');
+            return true;
+          }
+        }
+      }
+      // 兼容 Feed 空态/侧栏按钮 React 三段文本节点：
+      // {"Show all ("}{count}{")"}、{"Show all ("}{count}{" hidden)"}、
+      // {"Reset ("}{count}{" cleared)"} 与 {"Restore "}{count}{" cleared"}
+      // 严格保留中间动态计数文本节点引用不动，仅改写前后固定文本节点
+      if (children.length === 3 && children.every(c => c.nodeType === Node.TEXT_NODE)) {
+        const preRaw = children[0].nodeValue || '';
+        const midRaw = (children[1].nodeValue || '').trim();
+        const postRaw = children[2].nodeValue || '';
+        if (/^\d+$/.test(midRaw)) {
+          if ((preRaw === 'Show all (' || preRaw === '显示全部 (') && postRaw === ')') {
+            setTextNodeValueIfChanged(children[0], '显示全部 (');
+            translatedNodes.set(children[1], children[1].nodeValue);
+            translatedNodes.set(children[2], ')');
+            return true;
+          }
+          if (
+            (preRaw === 'Show all (' || preRaw === '显示全部 (') &&
+            (postRaw === ' hidden)' || postRaw === ' 个已隐藏)')
+          ) {
+            setTextNodeValueIfChanged(children[0], '显示全部 (');
+            translatedNodes.set(children[1], children[1].nodeValue);
+            setTextNodeValueIfChanged(children[2], ' 个已隐藏)');
+            return true;
+          }
+          if (
+            (preRaw === 'Reset (' || preRaw === '重置 (') &&
+            (postRaw === ' cleared)' || postRaw === ' 项已清除)')
+          ) {
+            setTextNodeValueIfChanged(children[0], '重置 (');
+            translatedNodes.set(children[1], children[1].nodeValue);
+            setTextNodeValueIfChanged(children[2], ' 项已清除)');
+            return true;
+          }
+          if ((preRaw === 'Restore ' && postRaw === ' cleared') || (preRaw === '恢复已清除的 ' && postRaw === ' 项')) {
+            setTextNodeValueIfChanged(children[0], '恢复已清除的 ');
+            translatedNodes.set(children[1], children[1].nodeValue);
+            setTextNodeValueIfChanged(children[2], ' 项');
+            return true;
+          }
+        }
+      }
+      // 兼容远程会话搜索空态 React 四段文本节点：
+      // {"No messages matching “"}{query}{"”"}{" in loaded messages." | "."}
+      // 保留 children[1]（搜索关键词）引用不动，支持尾段在 " in loaded messages." 与 "." 之间原位切换
+      if (children.length === 4 && children.every(c => c.nodeType === Node.TEXT_NODE)) {
+        const q0 = children[0].nodeValue || '';
+        const q2 = children[2].nodeValue || '';
+        const q3 = children[3].nodeValue || '';
+        const isHead =
+          q0 === 'No messages matching “' ||
+          q0 === 'No messages matching "' ||
+          q0 === '在已加载的消息中没有匹配“' ||
+          q0 === '没有匹配“';
+        const isClose = q2 === '”' || q2 === '"';
+        if (isHead && isClose) {
+          if (q3 === ' in loaded messages.' || q3 === '的结果。') {
+            setTextNodeValueIfChanged(children[0], '在已加载的消息中没有匹配“');
+            translatedNodes.set(children[1], children[1].nodeValue);
+            setTextNodeValueIfChanged(children[2], '”');
+            setTextNodeValueIfChanged(children[3], '的结果。');
+            return true;
+          }
+          if (q3 === '.' || q3 === '的消息。') {
+            setTextNodeValueIfChanged(children[0], '没有匹配“');
+            translatedNodes.set(children[1], children[1].nodeValue);
+            setTextNodeValueIfChanged(children[2], '”');
+            setTextNodeValueIfChanged(children[3], '的消息。');
+            return true;
+          }
+        }
+      }
+      // 兼容远程会话搜索 React 六段文本节点：
+      // {"Searching "}{count}{" loaded"}{" "}{"message"|"messages"}{" — older history available"}
+      // 将 " 条" 写入 children[2]、"消息" 写入 children[4]，与 React 单复数节点语义一一对齐，杜绝独立文本更新触发“消息消息”叠词
+      if (children.length === 6 && children.every(c => c.nodeType === Node.TEXT_NODE)) {
+        const s0 = children[0].nodeValue || '';
+        const s1 = (children[1].nodeValue || '').trim();
+        const s2 = children[2].nodeValue || '';
+        const s3 = children[3].nodeValue || '';
+        const s4 = children[4].nodeValue || '';
+        const s5 = children[5].nodeValue || '';
+        const isEnOrZhSearch =
+          (s0 === 'Searching ' && s2 === ' loaded' && s3 === ' ') ||
+          (s0 === '正在搜索已加载的 ' && s2 === ' 条' && (s3 === '' || s3 === ' '));
+        const isValidUnit = s4 === 'message' || s4 === 'messages' || s4 === '消息';
+        const isValidTail = s5 === ' — older history available' || s5 === ' — 可加载更早历史';
+        if (/^\d+$/.test(s1) && isEnOrZhSearch && isValidUnit && isValidTail) {
+          setTextNodeValueIfChanged(children[0], '正在搜索已加载的 ');
+          translatedNodes.set(children[1], children[1].nodeValue);
+          setTextNodeValueIfChanged(children[2], ' 条');
+          setTextNodeValueIfChanged(children[3], '');
+          setTextNodeValueIfChanged(children[4], '消息');
+          setTextNodeValueIfChanged(children[5], ' — 可加载更早历史');
+          return true;
         }
       }
       return false;
@@ -3931,7 +5483,12 @@
 
     let probe = 0;
     for (const a of anchors) {
-      if (!a.anchorText || a.anchorText.length < 2) return false;
+      const isReplayLeadingNum =
+        probe === 0 &&
+        /^\d+$/.test(a.anchorText) &&
+        /^\d+\s+of\s+\d+(?:\s*·|$)/i.test(key) &&
+        translated.indexOf(a.anchorText, 0) === 0;
+      if (!a.anchorText || (a.anchorText.length < 2 && !isReplayLeadingNum)) return false;
       let idx = translated.indexOf(a.anchorText, probe);
       let matchedText = a.anchorText;
       let shouldTranslateAnchor = false;
@@ -3958,43 +5515,63 @@
       if (s.type === 'anchor') {
         const anc = anchors[anchorIdx];
         if (anc.newAnchorText) {
-          s.node.firstChild.nodeValue = anc.newAnchorText;
-          translatedNodes.set(s.node.firstChild, anc.newAnchorText);
+          setTextNodeValueIfChanged(s.node.firstChild, anc.newAnchorText);
         }
         consumed = anc.end;
         anchorIdx++;
         continue;
       }
       if (s.type === 'space') {
-        s.node.nodeValue = '';
-        translatedNodes.set(s.node, '');
+        setTextNodeValueIfChanged(s.node, '');
         continue;
       }
       const segEnd = anchorIdx < anchors.length ? anchors[anchorIdx].start : translated.length;
       const segVal = translated.slice(consumed, segEnd);
-      s.node.nodeValue = segVal;
-      translatedNodes.set(s.node, segVal);
+      setTextNodeValueIfChanged(s.node, segVal);
       consumed = segEnd;
     }
     return true;
   }
 
-  // 收集元素下安全的叶子文本节点（排除 SVG / STYLE / SCRIPT / MATH，绝不触碰 Element 结构）
-  function collectSafeLeafTextNodes(rootEl, out) {
-    if (!rootEl || !rootEl.childNodes) return;
+  // 收集元素下安全的叶子文本节点（排除 SVG / STYLE / SCRIPT / MATH，绝不触碰 Element 结构；双上限早退防止 O(N*depth) 与空壳子树遍历）
+  function collectSafeLeafTextNodes(rootEl, out, maxCount = 9, budget = { visited: 0, maxVisited: 32 }) {
+    if (!rootEl || !rootEl.childNodes || out.length >= maxCount || budget.visited >= budget.maxVisited) return;
     for (let i = 0; i < rootEl.childNodes.length; i++) {
+      if (out.length >= maxCount || budget.visited >= budget.maxVisited) return;
       const ch = rootEl.childNodes[i];
       if (ch.nodeType === Node.TEXT_NODE) {
         if (ch.nodeValue && ch.nodeValue.trim()) {
           out.push(ch);
+          if (out.length >= maxCount) return;
         }
       } else if (ch.nodeType === Node.ELEMENT_NODE) {
+        if (++budget.visited > budget.maxVisited) return;
         if (isNonComposerProtectedSelf(ch)) {
           continue;
         }
-        collectSafeLeafTextNodes(ch, out);
+        collectSafeLeafTextNodes(ch, out, maxCount, budget);
       }
     }
+  }
+
+  // 判定文本节点是否位于 Swarm 未读分割线内（<div class="divider" data-testid="swarm-unread-divider">New</div>）
+  function isSwarmUnreadDividerTextNode(node) {
+    let cur = node && node.parentElement;
+    let depth = 0;
+    while (cur && cur !== document.body && depth < 4) {
+      if (cur.nodeType === Node.ELEMENT_NODE) {
+        const tid = cur.getAttribute ? cur.getAttribute('data-testid') : null;
+        if (tid === 'swarm-unread-divider') return true;
+        if (cur.classList && cur.classList.contains('divider')) {
+          const tag = (cur.tagName || '').toUpperCase();
+          const role = cur.getAttribute ? cur.getAttribute('role') : null;
+          if (tag !== 'BUTTON' && role !== 'button') return true;
+        }
+      }
+      cur = cur.parentElement;
+      depth++;
+    }
+    return false;
   }
 
   // 判定文本节点是否位于非按钮类角标胶囊内（如模型选择器 tagTitle 或步骤前缀 "New"）
@@ -4014,9 +5591,11 @@
     if (!original || !original.trim()) return;
     if (translatedNodes.get(node) === original) return;
     const trimmed = original.trim();
-    const translated = (trimmed === 'New' && isNewBadgeTextNode(node))
-      ? replaceTrimmed(original, trimmed, '新')
-      : translateString(original);
+    const translated = (trimmed === 'New' && isSwarmUnreadDividerTextNode(node))
+      ? replaceTrimmed(original, trimmed, '新消息')
+      : (trimmed === 'New' && isNewBadgeTextNode(node))
+        ? replaceTrimmed(original, trimmed, '新')
+        : translateString(original);
     if (original !== translated) {
       node.nodeValue = translated;
       translatedNodes.set(node, translated);
@@ -4031,7 +5610,7 @@
   function isNonComposerProtectedSelf(cur) {
     if (!cur || cur.nodeType !== Node.ELEMENT_NODE) return false;
     const curTag = (cur.tagName || '').toUpperCase();
-    if (CODE_OR_LITERAL_TAGS.has(curTag) || curTag === 'SCRIPT' || curTag === 'STYLE' || curTag === 'NOSCRIPT' || isSwarmProtectedElement(cur) || isProtectedMarkdownElement(cur)) {
+    if (CODE_OR_LITERAL_TAGS.has(curTag) || curTag === 'SCRIPT' || curTag === 'STYLE' || curTag === 'NOSCRIPT' || isFontIconElement(cur) || isSwarmProtectedElement(cur) || isProtectedMarkdownElement(cur)) {
       return true;
     }
     if (isUserProjectHeader(cur) || isProtectedProjectNameSelf(cur)) {
@@ -4150,6 +5729,48 @@
     walk(rootNode);
   }
 
+  // 仅限 aria-label 属性的插件/主题动作标签（避免正文标题如 "Adding React Router" / "Enabling Dark Mode" 被误译）
+  function translateAriaActionLabel(text) {
+    if (!text || typeof text !== 'string') return text;
+    const trimmed = text.trim();
+    const mAria = trimmed.match(/^(Adding|Enabling|Apply|Applied)\s+([^\r\n]{1,80})$/);
+    if (!mAria) return text;
+    const prefixMap = {
+      Adding: '正在添加 ',
+      Enabling: '正在启用 ',
+      Apply: '应用 ',
+      Applied: '已应用 '
+    };
+    const fixed = prefixMap[mAria[1]] + mAria[2];
+    return replaceTrimmed(text, trimmed, fixed);
+  }
+
+  function translateElementAttr(el, attrName) {
+    if (!el || !el.getAttribute) return;
+    if (attrName === 'value') return;
+    if (el.hasAttribute && !el.hasAttribute(attrName)) return;
+    const original = el.getAttribute(attrName);
+    if (!original) return;
+    // 官方权限规则内联编辑器 (main.js) 通过 onBlur relatedTarget.getAttribute("aria-label") === "Cancel" 区分取消与失焦保存
+    if (
+      attrName === 'aria-label' &&
+      original === 'Cancel' &&
+      (el.tagName || '').toUpperCase() === 'BUTTON' &&
+      el.parentElement &&
+      typeof el.parentElement.querySelector === 'function' &&
+      el.parentElement.querySelector('input')
+    ) {
+      return;
+    }
+    let translated = translateString(original);
+    if (translated === original && attrName === 'aria-label') {
+      translated = translateAriaActionLabel(original);
+    }
+    if (original !== translated) {
+      el.setAttribute(attrName, translated);
+    }
+  }
+
   function translateNode(node) {
     if (!node) return;
 
@@ -4158,17 +5779,7 @@
       const upperTag = (node.tagName || '').toUpperCase();
       if (upperTag === 'INPUT' || upperTag === 'TEXTAREA') {
         if (!node.parentElement || !shouldSkipNode(node.parentElement)) {
-          ['placeholder', 'title', 'aria-label'].forEach(attr => {
-            if (node.hasAttribute && node.hasAttribute(attr)) {
-              const original = node.getAttribute(attr);
-              if (original) {
-                const translated = translateString(original);
-                if (original !== translated) {
-                  node.setAttribute(attr, translated);
-                }
-              }
-            }
-          });
+          ['placeholder', 'title', 'aria-label'].forEach(attr => translateElementAttr(node, attr));
         } else {
           translateComposerLabel(node);
         }
@@ -4191,45 +5802,37 @@
     if (node.nodeType === Node.TEXT_NODE) {
       translateTextNode(node);
     } else if (node.nodeType === Node.ELEMENT_NODE) {
-      // 普通元素通过 shouldSkipNode 后仅执行一次属性汉化（彻底消除原先重复两遍的属性扫描）
-      ['placeholder', 'title', 'aria-label', 'value'].forEach(attr => {
-        if (node.hasAttribute && node.hasAttribute(attr)) {
-          const original = node.getAttribute(attr);
-          if (original) {
-            const translated = translateString(original);
-            if (original !== translated) {
-              node.setAttribute(attr, translated);
-            }
-          }
-        }
-      });
+      // 普通元素通过 shouldSkipNode 后仅执行一次属性汉化（绝不翻译 value 属性，防止破坏 <option value="..."> 枚举值）
+      ['placeholder', 'title', 'aria-label'].forEach(attr => translateElementAttr(node, attr));
 
       // 空状态提示收敛（纯叶子 TEXT_NODE 改写，严禁赋值 ELEMENT_NODE.textContent，保留 <svg> 与全部 React Fiber 子元素引用）
-      const leafTexts = [];
-      collectSafeLeafTextNodes(node, leafTexts);
-      if (leafTexts.length >= 1 && leafTexts.length <= 8) {
-        const joinedLeafText = leafTexts.map(t => t.nodeValue).join('').trim();
-        const emptyStateMatch = joinedLeafText.match(/^No\s+(automations?|automation|自动化|conversations?|conversation|对话|groups?|group|分组)\s+yet[.。]?$/i);
-        if (emptyStateMatch) {
-          const emptyStateMap = {
-            automations: '暂无自动化',
-            automation: '暂无自动化',
-            '自动化': '暂无自动化',
-            conversations: '暂无对话',
-            conversation: '暂无对话',
-            '对话': '暂无对话',
-            groups: '暂无分组',
-            group: '暂无分组',
-            '分组': '暂无分组'
-          };
-          const targetText = emptyStateMap[emptyStateMatch[1].toLowerCase()] || '暂无自动化';
-          leafTexts[0].nodeValue = targetText;
-          translatedNodes.set(leafTexts[0], targetText);
-          for (let i = 1; i < leafTexts.length; i++) {
-            leafTexts[i].nodeValue = '';
-            translatedNodes.set(leafTexts[i], '');
+      if (node !== document.body && node !== document.documentElement && !(node.childElementCount > 12)) {
+        const leafTexts = [];
+        collectSafeLeafTextNodes(node, leafTexts, 9);
+        if (leafTexts.length >= 1 && leafTexts.length <= 8) {
+          const joinedLeafText = leafTexts.map(t => t.nodeValue).join('').trim();
+          const emptyStateMatch = joinedLeafText.match(/^No\s+(automations?|automation|自动化|conversations?|conversation|对话|groups?|group|分组)\s+yet[.。]?$/i);
+          if (emptyStateMatch) {
+            const emptyStateMap = {
+              automations: '暂无自动化',
+              automation: '暂无自动化',
+              '自动化': '暂无自动化',
+              conversations: '暂无对话',
+              conversation: '暂无对话',
+              '对话': '暂无对话',
+              groups: '暂无分组',
+              group: '暂无分组',
+              '分组': '暂无分组'
+            };
+            const targetText = emptyStateMap[emptyStateMatch[1].toLowerCase()] || '暂无自动化';
+            leafTexts[0].nodeValue = targetText;
+            translatedNodes.set(leafTexts[0], targetText);
+            for (let i = 1; i < leafTexts.length; i++) {
+              leafTexts[i].nodeValue = '';
+              translatedNodes.set(leafTexts[i], '');
+            }
+            return;
           }
-          return;
         }
       }
 
@@ -4259,7 +5862,7 @@
     subtree: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ['placeholder', 'title', 'aria-label', 'value']
+    attributeFilter: ['placeholder', 'title', 'aria-label']
   };
 
   const observedRoots = new WeakSet();
@@ -4306,21 +5909,37 @@
 
           for (const attrName of attrs) {
             if (attrName === 'value' && isInputLike) continue;
-            const original = target.getAttribute ? target.getAttribute(attrName) : null;
-            if (original) {
-              const translated = translateString(original);
-              if (original !== translated) {
-                target.setAttribute(attrName, translated);
-              }
-            }
+            translateElementAttr(target, attrName);
           }
         }
         pendingAttrNodes.clear();
       }
 
       // 2. 批量处理文本变更 (characterData)
+      // 先尝试父容器的多节点原位合句（避免 React 原位切换单复数/尾段时落入单节点翻译），未命中再逐个翻译叶子文本节点
       if (pendingTextNodes.size > 0) {
+        const handledParents = new Set();
+        const checkedParents = new Set();
         for (const node of pendingTextNodes) {
+          const parent = node && node.parentElement;
+          if (
+            parent &&
+            !checkedParents.has(parent) &&
+            parent.childNodes &&
+            parent.childNodes.length >= 2 &&
+            parent.childNodes.length <= 16 &&
+            !shouldSkipNode(parent)
+          ) {
+            checkedParents.add(parent);
+            if (tryCombinedSentenceTranslation(parent)) {
+              handledParents.add(parent);
+            }
+          }
+        }
+        for (const node of pendingTextNodes) {
+          if (node && node.parentElement && handledParents.has(node.parentElement)) {
+            continue;
+          }
           if (!shouldSkipNode(node)) {
             translateTextNode(node);
           }
@@ -4610,4 +6229,4 @@
     startObserver();
   }
 })();
-
+// Antigravity 2.0 Chinese Localization Engine End
