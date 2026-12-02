@@ -82,4 +82,3 @@ function stopAntigravityProcesses({ platform = process.platform, run = execFileS
 }
 
 module.exports = { isAppRunningStrict, stopAntigravityProcesses };
-
